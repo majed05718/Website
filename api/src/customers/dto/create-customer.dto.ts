@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsNotEmpty, IsOptional, IsEnum, IsNumber, IsArray } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsEnum, IsNumber, IsArray, IsBoolean } from 'class-validator';
 
 export class CreateCustomerDto {
   @ApiProperty() @IsString() @IsNotEmpty() name: string;
@@ -15,4 +15,9 @@ export class CreateCustomerDto {
   @ApiPropertyOptional() @IsArray() @IsOptional() tags?: string[];
   @ApiPropertyOptional() @IsString() @IsOptional() source?: string;
   @ApiPropertyOptional() @IsNumber() @IsOptional() rating?: number;
+
+  // PDPL Compliance
+  @ApiProperty() @IsBoolean() @IsNotEmpty() dataCollectionConsent: boolean;
+  @ApiPropertyOptional() @IsBoolean() @IsOptional() marketingConsent?: boolean;
+  @ApiPropertyOptional() @IsBoolean() @IsOptional() thirdPartyConsent?: boolean;
 }

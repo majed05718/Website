@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards, UnauthorizedException, UseInterceptors, UploadedFile, BadRequestException } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PropertiesService } from './properties.service';
 import { FilterPropertiesDto } from './dto/filter-properties.dto';
@@ -12,13 +13,22 @@ import { RolesGuard } from '../auth/roles.guard';
 @Controller('properties')
 @UseGuards(RolesGuard)
 export class PropertiesController {
-  constructor(private readonly propertiesService: PropertiesService) {}
+  constructor(private readonly propertiesService: PropertiesService) { }
+
+  @Post('upload')
+  @UseInterceptors(FileInterceptor('file'))
+  async upload(@Req() req: any, @UploadedFile() file: Express.Multer.File) {
+    if (!file) throw new BadRequestException('لم يتم إرفاق ملف');
+    const officeId = req?.user?.office_id || req?.user?.officeId || 'default';
+    return this.propertiesService.uploadFile(file, officeId);
+  }
 
   @Get()
   @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async list(@Req() req: any, @Query() query: FilterPropertiesDto) {
     const officeId = req?.user?.office_id || req?.user?.officeId;
-    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول للوصول إلى قائمة العقارات');
+    const userRole = req?.user?.role;
+    if (!officeId && userRole !== 'system_admin') throw new UnauthorizedException('يجب تسجيل الدخول للوصول إلى قائمة العقارات');
     return this.propertiesService.findAll(officeId, query);
   }
 

@@ -13,7 +13,13 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   constructor(private configService: ConfigService) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+        (request) => {
+          // Also allow token from query parameter for download endpoints
+          return request?.query?.token || null;
+        },
+      ]),
       ignoreExpiration: false,
       secretOrKey: configService.get<string>('app.jwt.secret', 'default-secret-change-in-production'),
     });

@@ -11,7 +11,7 @@ export class CreateAppointmentDto {
   @ApiPropertyOptional() @IsNumber() @IsOptional() duration?: number;
   @ApiPropertyOptional() @IsUUID() @IsOptional() propertyId?: string;
   @ApiPropertyOptional() @IsUUID() @IsOptional() customerId?: string;
-  @ApiProperty() @IsUUID() @IsNotEmpty() assignedStaffId?: string;
+  @ApiPropertyOptional() @IsUUID() @IsOptional() assignedStaffId?: string;
   @ApiPropertyOptional() @IsString() @IsOptional() location?: string;
   @ApiPropertyOptional() @IsString() @IsOptional() meetingLink?: string;
   @ApiPropertyOptional() @IsString() @IsOptional() notes?: string;

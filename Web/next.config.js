@@ -1,13 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  
+
   // Image optimization
   images: {
     domains: [
       'supabase.co',
       'supabase.net',
-      // أضف domains أخرى للصور إذا لزم
+      'mbpznkqyeofxluqwybyo.supabase.co', // Added specific project domain
     ],
     formats: ['image/avif', 'image/webp'],
   },
@@ -47,12 +47,21 @@ const nextConfig = {
     ];
   },
 
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: 'http://127.0.0.1:3031/api/:path*', // Proxy to Backend
+      },
+    ];
+  },
+
   // Compression
   compress: true,
 
   // Production optimizations
   swcMinify: true,
-  
+
   // Remove console logs in production
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',

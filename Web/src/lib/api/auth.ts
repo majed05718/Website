@@ -46,18 +46,18 @@ export const authApi = {
    * Sets accessToken in localStorage and refreshToken in HttpOnly cookie
    */
   async login(credentials: LoginRequest): Promise<LoginResponse> {
-    const response = await api.post('/api/auth/login', credentials);
-    
+    const response = await api.post('/auth/login', credentials);
+
     // Store access token in localStorage
     if (response.data.accessToken) {
       localStorage.setItem('auth_token', response.data.accessToken);
     }
-    
+
     // Store user in localStorage
     if (response.data.user) {
       localStorage.setItem('auth_user', JSON.stringify(response.data.user));
     }
-    
+
     return response.data;
   },
 
@@ -65,13 +65,13 @@ export const authApi = {
    * Refresh access token using HttpOnly refresh token cookie
    */
   async refreshToken(): Promise<RefreshTokenResponse> {
-    const response = await api.post('/api/auth/refresh');
-    
+    const response = await api.post('/auth/refresh');
+
     // Update access token in localStorage
     if (response.data.accessToken) {
       localStorage.setItem('auth_token', response.data.accessToken);
     }
-    
+
     return response.data;
   },
 
@@ -80,7 +80,7 @@ export const authApi = {
    */
   async logout(options: LogoutRequest = { logoutFrom: 'current' }): Promise<void> {
     try {
-      await api.post('/api/auth/logout', options);
+      await api.post('/auth/logout', options);
     } finally {
       // Always clear local storage, even if API call fails
       localStorage.removeItem('auth_token');
@@ -92,7 +92,7 @@ export const authApi = {
    * Get current user profile
    */
   async getProfile(): Promise<ProfileResponse> {
-    const response = await api.post('/api/auth/profile');
+    const response = await api.post('/auth/profile');
     return response.data;
   },
 };

@@ -25,3 +25,6 @@
 ‎ومن ثم كتابة SRS للمشروع متكامل ومحدث
 
 ——
+نبذه عن جدول العقود الموجود في public في الجدول rental_contracts
+id,office_id,property_id,contract_number,tenant_phone,tenant_name,monthly_rent,security_deposit,office_commission_rate,contract_start_date,contract_end_date,payment_due_day,status,notes,created_at,updated_at
+44cc7bfd-ef11-4556-b17e-e8a29a5770e6,afa8e902-c1da-4a83-be65-53b024473fda,44e14da6-c991-4ab0-936b-36cf27752888,CONTRACT-2025-17573660,966537917905,المستأجر الجديد,5000.00,10000.00,10.00,2025-09-08,2026-09-08,1,active,عقد جديد تم إنشاؤه للمستأجر صاحب الرقم 966537917905,2025-09-08 21:13:56.104359,2025-09-08 21:13:56.104359

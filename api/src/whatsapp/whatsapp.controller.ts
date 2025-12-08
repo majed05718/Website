@@ -4,6 +4,7 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { SupabaseService } from '../supabase/supabase.service';
 import { MetaApiService } from './meta-api.service';
+import { EncryptionService } from '../common/services/encryption.service';
 
 @ApiTags('WhatsApp')
 @ApiBearerAuth()
@@ -13,7 +14,8 @@ export class WhatsAppController {
   constructor(
     private readonly supabaseService: SupabaseService,
     private readonly meta: MetaApiService,
-  ) {}
+    private readonly encryption: EncryptionService,
+  ) { }
 
   @Get('webhook')
   async verify(@Query('hub.mode') mode: string, @Query('hub.verify_token') token: string, @Query('hub.challenge') challenge: string) {
@@ -33,7 +35,7 @@ export class WhatsAppController {
     if (url) {
       try {
         await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      } catch (_) {}
+      } catch (_) { }
     }
 
     // استخراج البيانات الأساسية
@@ -75,13 +77,13 @@ export class WhatsAppController {
   async connect(@Req() req: any, @Body() body: { phone_number_id: string; access_token: string; api_base_url?: string; phone_display?: string }) {
     const officeId = req?.user?.office_id;
     if (!officeId) throw new BadRequestException('office_id مفقود');
-    
+
     const { data: office, error } = await this.supabaseService.getClient()
       .from('offices')
       .select('*')
       .eq('id', officeId)
       .single();
-    
+
     if (error || !office) throw new BadRequestException('المكتب غير موجود');
 
     if (!body?.phone_number_id || !body?.access_token) throw new BadRequestException('بيانات غير مكتملة');
@@ -90,7 +92,7 @@ export class WhatsAppController {
       .from('offices')
       .update({
         whatsapp_phone_number_id: body.phone_number_id,
-        whatsapp_api_token: encrypt(body.access_token),
+        whatsapp_api_token: this.encryption.encrypt(body.access_token),
         whatsapp_api_url: (body.api_base_url || 'https://graph.facebook.com/v18.0').replace(/\/$/, ''),
         whatsapp_phone_number: body.phone_display ?? office.whatsapp_phone_number,
       })
@@ -142,11 +144,4 @@ export class WhatsAppController {
   }
 }
 
-function encrypt(plain: string): string {
-  const crypto = require('crypto');
-  const key = process.env.SECRET_KEY || 'default_secret_key_32_chars________';
-  const iv = crypto.randomBytes(16);
-  const cipher = crypto.createCipheriv('aes-256-cbc', crypto.createHash('sha256').update(key).digest(), iv);
-  const encrypted = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
-  return iv.toString('base64') + ':' + encrypted.toString('base64');
-}
+

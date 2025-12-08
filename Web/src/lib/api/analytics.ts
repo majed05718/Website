@@ -1,93 +1,81 @@
-import api from '../api';
+import axios from 'axios';
 
-export interface DashboardStats {
-  totalProperties: number;
-  activeProperties: number;
-  totalRevenue: number;
-  monthlyRevenue: number;
-  totalContracts: number;
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3031/api';
+
+export interface DashboardData {
+  propertiesByStatus: { status: string; count: number }[];
   activeContracts: number;
-  totalCustomers: number;
-  newCustomers: number;
-}
-
-export interface PropertiesBreakdown {
-  byType: Record<string, number>;
-  byStatus: Record<string, number>;
-  byCity: Record<string, number>;
+  monthlyRevenue: number;
+  pendingPayments: number;
+  outstandingBalance: number;
+  maintenanceByStatus: { status: string; count: number }[];
+  recentMaintenance: any[];
 }
 
 export interface FinancialsData {
-  totalRevenue: number;
-  totalExpenses: number;
-  netProfit: number;
-  revenueByMonth: Array<{ month: string; amount: number }>;
-  expensesByCategory: Record<string, number>;
+  data: any[];
+  trends: {
+    revenue: number[];
+    expenses: number[];
+    profit: number[];
+    periods: string[];
+  };
 }
 
-export interface KPIsData {
-  occupancyRate: number;
-  averageContractValue: number;
-  customerSatisfaction: number;
-  collectionRate: number;
+export interface KPIData {
+  data: {
+    name: string;
+    current: number;
+    target: number;
+    period: string;
+  }[];
 }
 
-export interface StaffPerformance {
-  staffPhone: string;
-  staffName: string;
-  propertiesSold: number;
-  totalRevenue: number;
-  customerRating: number;
-}
+class AnalyticsAPI {
+  private getHeaders() {
+    const token = localStorage.getItem('access_token');
+    return {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+  }
 
-export const analyticsApi = {
-  /**
-   * Get dashboard summary statistics
-   */
-  async getDashboard(): Promise<DashboardStats> {
-    const response = await api.get('/api/analytics/dashboard');
-    return response.data;
-  },
-
-  /**
-   * Get properties breakdown by type, status, and city
-   */
-  async getPropertiesBreakdown(): Promise<PropertiesBreakdown> {
-    const response = await api.get('/api/analytics/properties');
-    return response.data;
-  },
-
-  /**
-   * Get financial analytics
-   */
-  async getFinancials(reportPeriod?: string): Promise<FinancialsData> {
-    const response = await api.get('/api/analytics/financials', {
-      params: { report_period: reportPeriod },
+  async getDashboard(): Promise<DashboardData> {
+    const response = await axios.get(`${API_URL}/analytics/dashboard`, {
+      headers: this.getHeaders(),
     });
     return response.data;
-  },
+  }
 
-  /**
-   * Get key performance indicators
-   */
-  async getKPIs(): Promise<KPIsData> {
-    const response = await api.get('/api/analytics/kpis');
-    return response.data;
-  },
-
-  /**
-   * Get staff performance metrics
-   */
-  async getStaffPerformance(
-    staffPhone?: string,
-    reportPeriod?: string
-  ): Promise<StaffPerformance[]> {
-    const response = await api.get('/api/analytics/staff-performance', {
-      params: {
-        staff_phone: staffPhone,
-        report_period: reportPeriod,
-      },
+  async getPropertiesBreakdown(): Promise<any> {
+    const response = await axios.get(`${API_URL}/analytics/properties`, {
+      headers: this.getHeaders(),
     });
     return response.data;
-  },
-};
+  }
+
+  async getFinancials(period?: string): Promise<FinancialsData> {
+    const response = await axios.get(`${API_URL}/analytics/financials`, {
+      headers: this.getHeaders(),
+      params: { report_period: period },
+    });
+    return response.data;
+  }
+
+  async getKPIs(): Promise<KPIData> {
+    const response = await axios.get(`${API_URL}/analytics/kpis`, {
+      headers: this.getHeaders(),
+    });
+    return response.data;
+  }
+
+  async getStaffPerformance(phone?: string, period?: string): Promise<any> {
+    const response = await axios.get(`${API_URL}/analytics/staff-performance`, {
+      headers: this.getHeaders(),
+      params: { staff_phone: phone, report_period: period },
+    });
+    return response.data;
+  }
+}
+
+export const analyticsApi = new AnalyticsAPI();

@@ -9,13 +9,13 @@ export function validateImportData(
 ): { errors: ExcelError[], warnings: ExcelWarning[] } {
   const errors: ExcelError[] = []
   const warnings: ExcelWarning[] = []
-  
+
   // Check if required fields are mapped
   const requiredFields = ['title', 'property_type', 'listing_type', 'price']
   const mappedFields = mappings
     .filter(m => m.targetField)
     .map(m => m.targetField)
-  
+
   for (const field of requiredFields) {
     if (!mappedFields.includes(field)) {
       errors.push({
@@ -26,17 +26,17 @@ export function validateImportData(
       })
     }
   }
-  
+
   // Validate each row
   data.forEach((row, index) => {
     const rowNumber = index + 2 // Excel rows start at 2 (1 is header)
-    
+
     mappings.forEach((mapping, colIndex) => {
-      if (!mapping.targetField) return
-      
+      if (!mapping.targetField || mapping.targetField === 'skip') return
+
       const value = row[colIndex]
       const field = mapping.targetField
-      
+
       // Check required fields
       if (mapping.required && (value === null || value === undefined || value === '')) {
         errors.push({
@@ -47,9 +47,9 @@ export function validateImportData(
         })
         return
       }
-      
+
       if (!value && value !== 0) return // Skip empty optional fields
-      
+
       // Type validation
       if (mapping.type === 'number') {
         const numValue = typeof value === 'string' ? parseFloat(value.replace(/[^\d.-]/g, '')) : value
@@ -62,7 +62,7 @@ export function validateImportData(
           })
         }
       }
-      
+
       // Specific field validations
       if (field === 'property_type') {
         const validTypes = ['apartment', 'villa', 'land', 'commercial', 'شقة', 'فيلا', 'أرض', 'تجاري', 'أخرى']
@@ -76,7 +76,7 @@ export function validateImportData(
           })
         }
       }
-      
+
       if (field === 'listing_type') {
         const validTypes = ['sale', 'rent', 'بيع', 'إيجار']
         const valueStr = String(value).toLowerCase().trim()
@@ -89,7 +89,7 @@ export function validateImportData(
           })
         }
       }
-      
+
       if (field === 'price') {
         const price = typeof value === 'string' ? parseFloat(value.replace(/[^\d.-]/g, '')) : value
         if (price <= 0) {
@@ -101,7 +101,7 @@ export function validateImportData(
           })
         }
       }
-      
+
       if (field === 'area') {
         const area = typeof value === 'string' ? parseFloat(value.replace(/[^\d.-]/g, '')) : value
         if (area <= 0) {
@@ -115,7 +115,7 @@ export function validateImportData(
       }
     })
   })
-  
+
   return { errors, warnings }
 }
 
@@ -128,22 +128,22 @@ export function transformToApiFormat(
 ): any[] {
   return data.map(row => {
     const property: any = {}
-    
+
     mappings.forEach((mapping, index) => {
-      if (!mapping.targetField) return
-      
+      if (!mapping.targetField || mapping.targetField === 'skip') return
+
       let value = row[index]
-      
+
       // Skip empty values
       if (value === null || value === undefined || value === '') return
-      
+
       // Type conversions
       if (mapping.type === 'number') {
-        value = typeof value === 'string' 
-          ? parseFloat(value.replace(/[^\d.-]/g, '')) 
+        value = typeof value === 'string'
+          ? parseFloat(value.replace(/[^\d.-]/g, ''))
           : Number(value)
       }
-      
+
       // Field-specific transformations
       if (mapping.targetField === 'property_type') {
         const typeMap: any = {
@@ -154,7 +154,7 @@ export function transformToApiFormat(
         }
         value = typeMap[value] || value
       }
-      
+
       if (mapping.targetField === 'listing_type') {
         const listingMap: any = {
           'بيع': 'sale',
@@ -162,15 +162,15 @@ export function transformToApiFormat(
         }
         value = listingMap[value] || value
       }
-      
+
       property[mapping.targetField] = value
     })
-    
+
     // Set default status if not provided
     if (!property.status) {
       property.status = 'available'
     }
-    
+
     return property
   })
 }

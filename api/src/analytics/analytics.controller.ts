@@ -9,12 +9,19 @@ import { AnalyticsService } from './analytics.service';
 @Controller('analytics')
 @UseGuards(RolesGuard)
 export class AnalyticsController {
-  constructor(private readonly analytics: AnalyticsService) {}
+  constructor(private readonly analytics: AnalyticsService) { }
 
   @Get('dashboard')
-  @Roles('manager', 'accountant')
+  @Roles('manager', 'accountant', 'system_admin')
   async dashboard(@Req() req: any) {
-    const officeId = req?.user?.office_id;
+    const officeId = req?.user?.officeId || req?.user?.office_id;
+    const userRole = req?.user?.role;
+
+    // system_admin sees aggregated data from ALL offices
+    if (userRole === 'system_admin') {
+      return this.analytics.dashboardAggregated();
+    }
+
     return this.analytics.dashboard(officeId);
   }
 

@@ -3,16 +3,47 @@ import { SupabaseService } from '../supabase/supabase.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { UpdatePropertyDto } from './dto/update-property.dto';
 import { FilterPropertiesDto } from './dto/filter-properties.dto';
+import { OfficesService } from '../offices/offices.service';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class PropertiesService {
-  constructor(private readonly supabase: SupabaseService) {}
+  constructor(
+    private readonly supabase: SupabaseService,
+    private readonly officesService: OfficesService,
+  ) { }
 
-  async findAll(officeId: string, filters: FilterPropertiesDto) {
+  async uploadFile(file: Express.Multer.File, officeId: string) {
+    const bucket = 'properties';
+    const fileExt = file.originalname.split('.').pop();
+    const fileName = `${officeId}/${uuidv4()}.${fileExt}`;
+
+    const { data, error } = await this.supabase.getClient()
+      .storage
+      .from(bucket)
+      .upload(fileName, file.buffer, {
+        contentType: file.mimetype,
+        upsert: false
+      });
+
+    if (error) throw new BadRequestException('فشل رفع الملف: ' + error.message);
+
+    const { data: publicUrl } = this.supabase.getClient()
+      .storage
+      .from(bucket)
+      .getPublicUrl(fileName);
+
+    return { url: publicUrl.publicUrl, path: fileName };
+  }
+
+  async findAll(officeId: string | undefined, filters: FilterPropertiesDto) {
     let query = this.supabase.getClient()
       .from('properties')
-      .select('*, images:property_images(*)', { count: 'exact' })
-      .eq('office_id', officeId);
+      .select('*, images:property_images(*)', { count: 'exact' });
+
+    if (officeId) {
+      query = query.eq('office_id', officeId);
+    }
 
     if (filters.type) query = query.eq('property_type', filters.type);
     if (filters.status) query = query.eq('status', filters.status);
@@ -163,15 +194,18 @@ export class PropertiesService {
   }
 
   async getPublicListings(officeCode: string, filters: FilterPropertiesDto) {
-    return this.findAll(officeCode, { ...filters, status: 'available' });
+    const office = await this.officesService.findByCode(officeCode);
+    return this.findAll(office.id, { ...filters, status: 'available' });
   }
 
   async getPublicBySlug(officeCode: string, slug: string) {
+    const office = await this.officesService.findByCode(officeCode);
+
     const { data, error } = await this.supabase.getClient()
       .from('properties')
       .select('*, images:property_images(*)')
       .eq('slug', slug)
-      .eq('office_id', officeCode)
+      .eq('office_id', office.id)
       .single();
 
     if (error || !data) throw new NotFoundException('العقار غير موجود');
@@ -222,7 +256,7 @@ export class PropertiesService {
 
       await this.supabase.getClient()
         .from('properties')
-        .update({ 
+        .update({
           image_count: count || 0,
           featured_image: url
         })

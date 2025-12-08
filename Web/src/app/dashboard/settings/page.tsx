@@ -24,6 +24,8 @@ import {
   Settings as SettingsIcon
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { StaffTab } from './tabs/StaffTab'
+import RolesPage from './roles/page'
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('office')
@@ -58,40 +60,50 @@ export default function SettingsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="mb-6">
-          <TabsTrigger value="office">
-            <Building className="w-4 h-4 ml-2" />
-            معلومات المكتب
-          </TabsTrigger>
-          <TabsTrigger value="appearance">
-            <Palette className="w-4 h-4 ml-2" />
-            المظهر
-          </TabsTrigger>
-          <TabsTrigger value="notifications">
-            <Bell className="w-4 h-4 ml-2" />
-            الإشعارات
-          </TabsTrigger>
-          <TabsTrigger value="staff">
-            <Users className="w-4 h-4 ml-2" />
-            الموظفون
-          </TabsTrigger>
-          <TabsTrigger value="integrations">
-            <Plug className="w-4 h-4 ml-2" />
-            التكاملات
-          </TabsTrigger>
-          <TabsTrigger value="security">
-            <Shield className="w-4 h-4 ml-2" />
-            الأمان
-          </TabsTrigger>
-          <TabsTrigger value="backup">
-            <Database className="w-4 h-4 ml-2" />
-            النسخ الاحتياطي
-          </TabsTrigger>
-          <TabsTrigger value="advanced">
-            <SettingsIcon className="w-4 h-4 ml-2" />
-            متقدم
-          </TabsTrigger>
-        </TabsList>
+        <div className="mb-6 overflow-x-auto">
+          <TabsList className="inline-flex min-w-full md:w-auto">
+            <TabsTrigger value="office">
+              <Building className="w-4 h-4 ml-2" />
+              معلومات المكتب
+            </TabsTrigger>
+            {/* 
+            <TabsTrigger value="appearance">
+              <Palette className="w-4 h-4 ml-2" />
+              المظهر
+            </TabsTrigger>
+            <TabsTrigger value="notifications">
+              <Bell className="w-4 h-4 ml-2" />
+              الإشعارات
+            </TabsTrigger> 
+            */}
+            <TabsTrigger value="staff">
+              <Users className="w-4 h-4 ml-2" />
+              الموظفون
+            </TabsTrigger>
+            <TabsTrigger value="roles">
+              <Shield className="w-4 h-4 ml-2" />
+              الأدوار والصلاحيات
+            </TabsTrigger>
+            {/*
+            <TabsTrigger value="integrations">
+              <Plug className="w-4 h-4 ml-2" />
+              التكاملات
+            </TabsTrigger>
+            <TabsTrigger value="security">
+              <Shield className="w-4 h-4 ml-2" />
+              الأمان
+            </TabsTrigger>
+            <TabsTrigger value="backup">
+              <Database className="w-4 h-4 ml-2" />
+              النسخ الاحتياطي
+            </TabsTrigger>
+            <TabsTrigger value="advanced">
+              <SettingsIcon className="w-4 h-4 ml-2" />
+              متقدم
+            </TabsTrigger>
+            */}
+          </TabsList>
+        </div>
 
         {/* Tab 1: معلومات المكتب */}
         <TabsContent value="office">
@@ -201,15 +213,12 @@ export default function SettingsPage() {
 
         {/* Tab 4: الموظفون */}
         <TabsContent value="staff">
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-6">إدارة الموظفين</h2>
-            <div className="space-y-6">
-              <p className="text-gray-600">قريباً...</p>
-              <p className="text-sm text-gray-500">
-                ستتمكن من إضافة وإدارة الموظفين والصلاحيات
-              </p>
-            </div>
-          </Card>
+          <StaffTab />
+        </TabsContent>
+
+        {/* Tab: الأدوار والصلاحيات */}
+        <TabsContent value="roles">
+          <RolesPage />
         </TabsContent>
 
         {/* Tab 5: التكاملات */}

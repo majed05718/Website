@@ -16,21 +16,25 @@ import { RolesGuard } from '../auth/roles.guard';
 @Controller('appointments')
 @UseGuards(RolesGuard)
 export class AppointmentsController {
-  constructor(private readonly appointmentsService: AppointmentsService) {}
+  constructor(private readonly appointmentsService: AppointmentsService) { }
 
   @Get()
   @ApiOperation({ summary: 'قائمة المواعيد مع filters' })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async findAll(@Req() req: any, @Query() filters: FilterAppointmentsDto) {
     const officeId = req?.user?.office_id;
-    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    const userRole = req?.user?.role;
+    if (!officeId && userRole !== 'system_admin') throw new UnauthorizedException('يجب تسجيل الدخول');
     return this.appointmentsService.findAll(officeId, filters);
   }
 
   @Get('stats')
   @ApiOperation({ summary: 'إحصائيات المواعيد' })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async getStats(@Req() req: any) {
     const officeId = req?.user?.office_id;
-    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    const userRole = req?.user?.role;
+    if (!officeId && userRole !== 'system_admin') throw new UnauthorizedException('يجب تسجيل الدخول');
     return this.appointmentsService.getStats(officeId);
   }
 
@@ -38,18 +42,23 @@ export class AppointmentsController {
   @ApiOperation({ summary: 'مواعيد التقويم (startDate, endDate)' })
   @ApiQuery({ name: 'startDate', required: true, example: '2025-10-01' })
   @ApiQuery({ name: 'endDate', required: true, example: '2025-10-31' })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async getCalendar(
     @Req() req: any,
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string
   ) {
     const officeId = req?.user?.office_id;
-    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    const userRole = req?.user?.role;
+
+    if (!officeId && userRole !== 'system_admin') throw new UnauthorizedException('يجب تسجيل الدخول');
+
     return this.appointmentsService.getCalendar(officeId, startDate, endDate);
   }
 
   @Get('today')
   @ApiOperation({ summary: 'مواعيد اليوم' })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async getToday(@Req() req: any) {
     const officeId = req?.user?.office_id;
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
@@ -59,6 +68,7 @@ export class AppointmentsController {
   @Get('upcoming')
   @ApiOperation({ summary: 'المواعيد القادمة' })
   @ApiQuery({ name: 'limit', required: false, example: 10 })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async getUpcoming(@Req() req: any, @Query('limit') limit?: number) {
     const officeId = req?.user?.office_id;
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
@@ -67,6 +77,7 @@ export class AppointmentsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'تفاصيل موعد' })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async findOne(@Req() req: any, @Param('id') id: string) {
     const officeId = req?.user?.office_id;
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
@@ -75,7 +86,7 @@ export class AppointmentsController {
 
   @Post()
   @ApiOperation({ summary: 'إضافة موعد جديد' })
-  @Roles('manager', 'staff')
+  @Roles('system_admin', 'office_admin', 'manager', 'staff')
   async create(@Req() req: any, @Body() dto: CreateAppointmentDto) {
     const officeId = req?.user?.office_id;
     const userId = req?.user?.user_id;

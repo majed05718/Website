@@ -18,6 +18,9 @@ export class Customer {
     @PrimaryGeneratedColumn('uuid') // مفتاح أساسي فريد من نوع UUID
     id: string;
 
+    @Column({ type: 'uuid' })
+    office_id: string;
+
     @Column()
     name: string;
 

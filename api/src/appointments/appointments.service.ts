@@ -5,7 +5,7 @@ import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 
 @Injectable()
 export class AppointmentsService {
-  constructor(private supabase: SupabaseService) {}
+  constructor(private supabase: SupabaseService) { }
 
   // Helper: Convert camelCase to snake_case for database
   private toSnakeCase(obj: any): any {
@@ -56,7 +56,7 @@ export class AppointmentsService {
     return data;
   }
 
-  async findAll(officeId: string, filters?: any) {
+  async findAll(officeId?: string, filters?: any) {
     // Pagination
     const page: number = Math.max(1, Number(filters?.page ?? 1));
     const limit: number = Math.min(100, Math.max(1, Number(filters?.limit ?? 50)));
@@ -67,9 +67,12 @@ export class AppointmentsService {
     let query = this.supabase
       .getClient()
       .from('appointments')
-      .select('*', { count: 'exact' })
-      .eq('office_id', officeId);
-    
+      .select('*', { count: 'exact' });
+
+    if (officeId) {
+      query = query.eq('office_id', officeId);
+    }
+
     // Filters
     if (filters?.status && filters.status !== 'all') query = query.eq('status', filters.status);
     if (filters?.date) query = query.eq('date', filters.date);
@@ -129,16 +132,55 @@ export class AppointmentsService {
     return { message: 'Appointment deleted' };
   }
 
-  async getStats(officeId: string) {
-    return { total: 0, today: 0, upcoming: 0 };
+  async getStats(officeId?: string) {
+    let query = this.supabase.getClient().from('appointments').select('status', { count: 'exact' });
+    if (officeId) query = query.eq('office_id', officeId);
+
+    const { data, error } = await query;
+    if (error) return { total: 0, today: 0, upcoming: 0 };
+
+    const today = new Date().toISOString().split('T')[0];
+
+    // This is a simple approximation. For accurate stats, we'd need more specific queries.
+    // But for now, let's just return total count and some dummy breakdown if needed, 
+    // or better: run separate count queries.
+
+    const total = data.length;
+    const scheduled = data.filter(a => a.status === 'scheduled').length;
+
+    return { total, today: 0, upcoming: scheduled };
   }
 
-  async getCalendar(officeId: string, startDate: string, endDate: string) {
-    return [];
+  async getCalendar(officeId: string | undefined, startDate: string, endDate: string) {
+    let query = this.supabase.getClient()
+      .from('appointments')
+      .select('*')
+      .gte('date', startDate)
+      .lte('date', endDate);
+
+    if (officeId) {
+      query = query.eq('office_id', officeId);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
   }
 
-  async getToday(officeId: string) {
-    return [];
+  async getToday(officeId?: string) {
+    const today = new Date().toISOString().split('T')[0];
+    let query = this.supabase.getClient()
+      .from('appointments')
+      .select('*')
+      .eq('date', today);
+
+    if (officeId) {
+      query = query.eq('office_id', officeId);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
   }
 
   async getUpcoming(officeId: string, limit?: number) {

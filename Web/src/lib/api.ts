@@ -73,7 +73,7 @@ api.interceptors.response.use(
     }
     return response;
   },
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
     // Extract error details
     const status = error.response?.status;
     const url = error.config?.url;
@@ -93,12 +93,47 @@ api.interceptors.response.use(
       switch (status) {
         case 401: {
           // Unauthorized: Token expired or invalid
-          console.warn('[API] 401 Unauthorized - Redirecting to login');
-          
+          const originalRequest = error.config;
+
+          // If we haven't retried yet, try to refresh the token
+          if (originalRequest && !(originalRequest as any)._retry) {
+            (originalRequest as any)._retry = true;
+
+            try {
+              console.log('[API] 401 Unauthorized - Attempting Silent Refresh...');
+
+              // Call refresh endpoint (uses HttpOnly cookie)
+              const { data } = await axios.post(
+                `${API_URL}/auth/refresh`,
+                {},
+                { withCredentials: true }
+              );
+
+              if (data.success && data.accessToken) {
+                console.log('[API] Refresh Successful - Retrying original request');
+
+                // Update local storage with new token
+                localStorage.setItem('auth_token', data.accessToken);
+
+                // Update Authorization header
+                originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+
+                // Retry original request
+                return api(originalRequest);
+              }
+            } catch (refreshError) {
+              console.error('[API] Refresh Failed:', refreshError);
+              // Fall through to logout logic
+            }
+          }
+
+          // If refresh failed or already retried, logout user
+          console.warn('[API] Session Expired - Redirecting to login');
+
           // Clear auth state
           localStorage.removeItem('auth_token');
           localStorage.removeItem('auth_user');
-          
+
           // Show toast notification
           toast.error('انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى', {
             description: 'Your session has expired. Please login again.',
@@ -120,7 +155,7 @@ api.interceptors.response.use(
         case 403: {
           // Forbidden: User doesn't have permission for this resource
           console.warn('[API] 403 Forbidden - Insufficient permissions');
-          
+
           toast.error('ليس لديك الصلاحية لتنفيذ هذه العملية', {
             description: 'You do not have permission to perform this action.',
             duration: 5000,
