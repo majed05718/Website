@@ -6,7 +6,7 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -30,6 +30,7 @@ import RolesPage from './roles/page'
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('office')
   const [isSaving, setIsSaving] = useState(false)
+  const [userRole, setUserRole] = useState<string>('')
 
   // Office Info State
   const [officeInfo, setOfficeInfo] = useState({
@@ -39,6 +40,19 @@ export default function SettingsPage() {
     address: 'الرياض، حي الملقا، شارع الأمير تركي',
     description: 'نحن نقدم أفضل الخدمات العقارية...'
   })
+
+  // Check user role
+  useEffect(() => {
+    const userStr = localStorage.getItem('auth_user');
+    if (userStr) {
+      try {
+        const user = JSON.parse(userStr);
+        setUserRole(user.role || '');
+      } catch (error) {
+        console.error('Failed to parse user:', error);
+      }
+    }
+  }, []);
 
   /**
    * حفظ الإعدادات
@@ -80,10 +94,12 @@ export default function SettingsPage() {
               <Users className="w-4 h-4 ml-2" />
               الموظفون
             </TabsTrigger>
-            <TabsTrigger value="roles">
-              <Shield className="w-4 h-4 ml-2" />
-              الأدوار والصلاحيات
-            </TabsTrigger>
+            {userRole === 'system_admin' && (
+              <TabsTrigger value="roles">
+                <Shield className="w-4 h-4 ml-2" />
+                الأدوار والصلاحيات
+              </TabsTrigger>
+            )}
             {/*
             <TabsTrigger value="integrations">
               <Plug className="w-4 h-4 ml-2" />

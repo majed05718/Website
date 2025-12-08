@@ -95,7 +95,7 @@ api.interceptors.response.use(
           // Unauthorized: Token expired or invalid
           const originalRequest = error.config;
 
-          // If we haven't retried yet, try to refresh the token
+          // Prevent infinite loops
           if (originalRequest && !(originalRequest as any)._retry) {
             (originalRequest as any)._retry = true;
 
@@ -103,31 +103,58 @@ api.interceptors.response.use(
               console.log('[API] 401 Unauthorized - Attempting Silent Refresh...');
 
               // Call refresh endpoint (uses HttpOnly cookie)
-              const { data } = await axios.post(
+              const refreshResponse = await axios.post(
                 `${API_URL}/auth/refresh`,
                 {},
-                { withCredentials: true }
+                {
+                  withCredentials: true,
+                  headers: {
+                    'Content-Type': 'application/json'
+                  }
+                }
               );
 
-              if (data.success && data.accessToken) {
-                console.log('[API] Refresh Successful - Retrying original request');
+              if (refreshResponse.data.success && refreshResponse.data.accessToken) {
+                console.log('[API] Refresh Successful - New token received');
 
                 // Update local storage with new token
-                localStorage.setItem('auth_token', data.accessToken);
+                const newToken = refreshResponse.data.accessToken;
+                localStorage.setItem('auth_token', newToken);
 
-                // Update Authorization header
-                originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+                // Update Authorization header for the original request
+                if (originalRequest.headers) {
+                  originalRequest.headers.Authorization = `Bearer ${newToken}`;
+                }
 
-                // Retry original request
+                // Retry original request with new token
+                console.log('[API] Retrying original request with new token');
                 return api(originalRequest);
+              } else {
+                console.error('[API] Refresh failed - No access token in response');
+                throw new Error('Refresh failed');
               }
             } catch (refreshError) {
-              console.error('[API] Refresh Failed:', refreshError);
-              // Fall through to logout logic
+              console.error('[API] Refresh Request Failed:', refreshError);
+
+              // Clear auth and redirect to login
+              localStorage.removeItem('auth_token');
+              localStorage.removeItem('auth_user');
+
+              toast.error('انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى', {
+                description: 'Session expired. Please login again.',
+                duration: 5000,
+              });
+
+              // Redirect to login
+              setTimeout(() => {
+                window.location.href = '/login';
+              }, 1000);
+
+              return Promise.reject(refreshError);
             }
           }
 
-          // If refresh failed or already retried, logout user
+          // If already retried, logout user
           console.warn('[API] Session Expired - Redirecting to login');
 
           // Clear auth state

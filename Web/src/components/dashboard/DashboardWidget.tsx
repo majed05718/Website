@@ -30,7 +30,7 @@ export function DashboardWidget({
                 </div>
                 {action}
             </CardHeader>
-            <CardContent className="flex-1">
+            <CardContent className="flex-1 overflow-hidden">
                 {loading ? (
                     <div className="h-full flex items-center justify-center min-h-[100px]">
                         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

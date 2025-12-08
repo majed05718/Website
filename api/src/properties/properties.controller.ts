@@ -23,6 +23,12 @@ export class PropertiesController {
     return this.propertiesService.uploadFile(file, officeId);
   }
 
+  @Get('template')
+  @Roles('system_admin', 'office_admin', 'manager', 'staff')
+  async getTemplate() {
+    return this.propertiesService.getTemplate();
+  }
+
   @Get()
   @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async list(@Req() req: any, @Query() query: FilterPropertiesDto) {

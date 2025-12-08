@@ -36,6 +36,16 @@ export class PropertiesService {
     return { url: publicUrl.publicUrl, path: fileName };
   }
 
+  async getTemplate() {
+    const headers = [
+      'title', 'description', 'price', 'area', 'bedrooms', 'bathrooms',
+      'property_type', 'listing_type', 'status', 'location_city',
+      'location_district', 'location_address', 'owner_name', 'owner_phone'
+    ];
+    // Return empty CSV with headers only
+    return { csv: headers.join(',') };
+  }
+
   async findAll(officeId: string | undefined, filters: FilterPropertiesDto) {
     let query = this.supabase.getClient()
       .from('properties')

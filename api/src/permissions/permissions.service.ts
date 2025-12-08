@@ -21,14 +21,19 @@ export class PermissionsService {
 
     /**
      * Get all custom roles for an office
+     * If officeId is null, return all custom roles (for system_admin)
      */
-    async getCustomRoles(officeId: string) {
-        const { data, error } = await this.supabase
+    async getCustomRoles(officeId: string | null) {
+        let query = this.supabase
             .getClient()
             .from('custom_roles')
-            .select('*')
-            .eq('office_id', officeId)
-            .order('name');
+            .select('*');
+
+        if (officeId) {
+            query = query.eq('office_id', officeId);
+        }
+
+        const { data, error } = await query.order('name');
 
         if (error) throw new BadRequestException(error.message);
         return data;

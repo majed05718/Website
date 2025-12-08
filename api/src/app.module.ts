@@ -22,6 +22,11 @@ import { ZatcaModule } from './integrations/zatca/zatca.module';
 import { OfficesModule } from './offices/offices.module';
 import { StaffModule } from './staff/staff.module';
 import { PermissionsModule } from './permissions/permissions.module';
+import { UserPreferencesModule } from './user-preferences/user-preferences.module';
+import { FinancialsModule } from './financials/financials.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { FinanceModule } from './finance/finance.module';
+import { TenantPortalModule } from './tenant-portal/tenant-portal.module';
 import { RateLimitGuard } from './common/guards/rate-limit.guard';
 import { ActivityLogInterceptor } from './common/interceptors/activity-log.interceptor';
 import { TenantInterceptor } from './common/interceptors/tenant.interceptor';
@@ -81,6 +86,10 @@ import configuration from './config/configuration';
     OfficesModule,
     StaffModule,
     PermissionsModule,
+    UserPreferencesModule,
+    FinancialsModule, // Added
+    NotificationsModule,
+    FinanceModule,
     AnalyticsModule,
     CustomersModule,
     CustomersModule,
@@ -89,6 +98,8 @@ import configuration from './config/configuration';
     InvoicesModule,
     EjarModule,
     ZatcaModule,
+    ZatcaModule,
+    TenantPortalModule,
     AuthModule, // <-- ✅ يجب أن يكون AuthModule هنا
   ],
   providers: [

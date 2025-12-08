@@ -38,10 +38,12 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 
     return {
       id: payload.sub,
+      user_id: payload.sub, // Alias for legacy code
       phone: payload.phone,
       email: payload.email,
       role: payload.role,
       officeId: payload.officeId,
+      office_id: payload.officeId, // Alias for snake_case usage
     };
   }
 }

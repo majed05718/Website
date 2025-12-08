@@ -33,7 +33,7 @@ export interface KPIData {
 
 class AnalyticsAPI {
   private getHeaders() {
-    const token = localStorage.getItem('access_token');
+    const token = localStorage.getItem('auth_token');
     return {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
@@ -73,6 +73,38 @@ class AnalyticsAPI {
     const response = await axios.get(`${API_URL}/analytics/staff-performance`, {
       headers: this.getHeaders(),
       params: { staff_phone: phone, report_period: period },
+    });
+    return response.data;
+  }
+
+  async exportFinancials(period?: string): Promise<void> {
+    const response = await axios.get(`${API_URL}/analytics/export`, {
+      headers: this.getHeaders(),
+      params: { report_period: period },
+    });
+
+    // Handle CSV download
+    const csvContent = response.data.csv;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `financial_report_${period || 'all'}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  async getUserPreferences(): Promise<any> {
+    const response = await axios.get(`${API_URL}/user-preferences`, {
+      headers: this.getHeaders(),
+    });
+    return response.data;
+  }
+
+  async updateUserPreferences(preferences: any): Promise<any> {
+    const response = await axios.put(`${API_URL}/user-preferences`, preferences, {
+      headers: this.getHeaders(),
     });
     return response.data;
   }

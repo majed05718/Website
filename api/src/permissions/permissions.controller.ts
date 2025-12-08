@@ -46,7 +46,15 @@ export class PermissionsController {
     @ApiOperation({ summary: 'Get custom roles for office' })
     @Roles('system_admin', 'office_admin')
     async getCustomRoles(@Req() req: any) {
-        const officeId = req?.user?.office_id;
+        const officeId = req?.user?.office_id || req?.user?.officeId;
+        const userRole = req?.user?.role;
+
+        // system_admin can see all custom roles
+        if (userRole === 'system_admin') {
+            const roles = await this.permissionsService.getCustomRoles(null);
+            return { success: true, roles };
+        }
+
         if (!officeId) throw new UnauthorizedException('Office ID required');
 
         const roles = await this.permissionsService.getCustomRoles(officeId);

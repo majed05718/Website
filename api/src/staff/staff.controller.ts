@@ -16,7 +16,15 @@ export class StaffController {
     @Get()
     @Roles('system_admin', 'manager', 'office_admin')
     findAll(@Req() req: any) {
+        const userRole = req.user.role;
         const officeId = req.user.office_id;
+
+        // system_admin can see all users
+        if (userRole === 'system_admin') {
+            return this.staffService.findAll(null);
+        }
+
+        // Others see only their office
         return this.staffService.findAll(officeId);
     }
 

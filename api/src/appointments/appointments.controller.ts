@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards, UnauthorizedException } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { AppointmentsService } from './appointments.service';
-import { CreateAppointmentDto } from './dto/create-appointment.dto';
+import { CreateAppointmentDtoNew } from './dto/create-appointment.dto';
 import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 import { FilterAppointmentsDto } from './dto/filter-appointments.dto';
 import { UpdateStatusDto } from './dto/update-status.dto';
@@ -25,7 +25,15 @@ export class AppointmentsController {
     const officeId = req?.user?.office_id;
     const userRole = req?.user?.role;
     if (!officeId && userRole !== 'system_admin') throw new UnauthorizedException('يجب تسجيل الدخول');
-    return this.appointmentsService.findAll(officeId, filters);
+    const data = await this.appointmentsService.findAll(officeId, filters);
+    // Standardize response for frontend
+    return {
+      data: Array.isArray(data) ? data : [],
+      total: Array.isArray(data) ? data.length : 0,
+      page: 1,
+      limit: 50,
+      totalPages: 1
+    };
   }
 
   @Get('stats')
@@ -87,7 +95,9 @@ export class AppointmentsController {
   @Post()
   @ApiOperation({ summary: 'إضافة موعد جديد' })
   @Roles('system_admin', 'office_admin', 'manager', 'staff')
-  async create(@Req() req: any, @Body() dto: CreateAppointmentDto) {
+  async create(@Req() req: any, @Body() dto: CreateAppointmentDtoNew) {
+    console.log('🔍 DEBUG: AppointmentsController.create HIT');
+    console.log('🔍 DEBUG: Payload:', JSON.stringify(dto));
     const officeId = req?.user?.office_id;
     const userId = req?.user?.user_id;
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');

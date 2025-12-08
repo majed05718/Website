@@ -1,25 +1,29 @@
-import { Controller, Get, Post, Param, Query, Req, UseGuards, HttpCode } from '@nestjs/common';
+import { Controller, Get, Post, Param, Query, Req, UseGuards, Body } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { InvoicesService } from './invoices.service';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 
+@ApiTags('Invoices')
+@ApiBearerAuth()
 @Controller('invoices')
 @UseGuards(RolesGuard)
 export class InvoicesController {
     constructor(private readonly invoicesService: InvoicesService) { }
 
-    @Post('generate/:paymentId')
-    @Roles('office_admin', 'manager', 'accountant')
-    async generateInvoice(@Req() req: any, @Param('paymentId') paymentId: string) {
-        const officeId = req.user.office_id;
+    @Post('generate-from-payment/:paymentId')
+    @ApiOperation({ summary: 'Generate ZATCA invoice from payment' })
+    @Roles('system_admin', 'office_admin', 'manager', 'accountant')
+    async generateFromPayment(@Req() req: any, @Param('paymentId') paymentId: string) {
+        const officeId = req?.user?.office_id;
         return this.invoicesService.generateInvoiceFromPayment(officeId, paymentId);
     }
 
-    @Post('report/:invoiceId')
-    @Roles('office_admin', 'manager', 'accountant')
-    @HttpCode(200)
-    async reportToZATCA(@Req() req: any, @Param('invoiceId') invoiceId: string) {
-        const officeId = req.user.office_id;
+    @Post(':id/report-to-zatca')
+    @ApiOperation({ summary: 'Report invoice to ZATCA platform' })
+    @Roles('system_admin', 'office_admin', 'manager')
+    async reportToZatca(@Req() req: any, @Param('id') invoiceId: string) {
+        const officeId = req?.user?.office_id;
         return this.invoicesService.reportInvoiceToZATCA(officeId, invoiceId);
     }
 

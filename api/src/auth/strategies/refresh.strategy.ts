@@ -18,12 +18,19 @@ export class RefreshTokenStrategy extends PassportStrategy(Strategy, 'jwt-refres
         (request: Request) => {
           // Try to extract from HttpOnly cookie first
           let token = request?.cookies?.refreshToken;
-          
+
+          if (token) {
+            console.log('[RefreshTokenStrategy] Found token in cookies');
+          } else {
+            console.log('[RefreshTokenStrategy] No token in cookies');
+          }
+
           // Fallback to request body
           if (!token && request?.body?.refreshToken) {
             token = request.body.refreshToken;
+            console.log('[RefreshTokenStrategy] Found token in body');
           }
-          
+
           return token;
         },
       ]),
@@ -46,7 +53,7 @@ export class RefreshTokenStrategy extends PassportStrategy(Strategy, 'jwt-refres
     }
 
     const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
-    
+
     return {
       id: payload.sub,
       refreshToken,

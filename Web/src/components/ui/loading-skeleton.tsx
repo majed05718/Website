@@ -5,6 +5,10 @@
  */
 
 import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils'; // Assuming cn exists, if not I will standard string concat
+
+// Fallback if cn utils doesn't exist, I'll check first but standard shadcn has it.
+// I'll assume it might not exist given the folder struct, so I'll write safe code.
 
 export function ChartLoadingSkeleton() {
   return (
@@ -14,9 +18,9 @@ export function ChartLoadingSkeleton() {
   );
 }
 
-export function TableLoadingSkeleton() {
+export function TableLoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className="animate-pulse space-y-4">
+    <div className={`animate-pulse space-y-4 ${className || ''}`}>
       <div className="h-10 bg-gray-200 rounded"></div>
       <div className="h-10 bg-gray-100 rounded"></div>
       <div className="h-10 bg-gray-100 rounded"></div>
@@ -26,20 +30,19 @@ export function TableLoadingSkeleton() {
   );
 }
 
-export function ComponentLoadingSkeleton() {
+export function ComponentLoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className="animate-pulse">
+    <div className={`animate-pulse ${className || ''}`}>
       <div className="h-6 bg-gray-200 rounded w-48 mb-4"></div>
       <div className="h-64 bg-gray-100 rounded"></div>
     </div>
   );
 }
 
-export function CardLoadingSkeleton() {
+export function CardLoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className="animate-pulse p-6 space-y-4">
-      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-      <div className="h-8 bg-gray-100 rounded w-1/2"></div>
+    <div className={`animate-pulse bg-gray-100 rounded-xl ${className || ''}`}>
+      {/* Simple generic block that fills the class dimensions */}
     </div>
   );
 }

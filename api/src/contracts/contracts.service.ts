@@ -78,6 +78,101 @@ export class ContractsService {
         return data;
     }
 
+
+    // --- Template Management ---
+
+    async createTemplate(officeId: string, userId: string, dto: any) {
+        const { data, error } = await this.supabase.getClient()
+            .from('contract_templates')
+            .insert({
+                office_id: officeId,
+                created_by: userId,
+                ...dto
+            })
+            .select()
+            .single();
+
+        if (error) throw new BadRequestException('فشل إنشاء القالب: ' + error.message);
+        return data;
+    }
+
+    async getTemplates(officeId: string) {
+        const { data, error } = await this.supabase.getClient()
+            .from('contract_templates')
+            .select('*')
+            .eq('office_id', officeId)
+            .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        return data || [];
+    }
+
+    async getTemplate(officeId: string, id: string) {
+        const { data, error } = await this.supabase.getClient()
+            .from('contract_templates')
+            .select('*')
+            .eq('id', id)
+            .eq('office_id', officeId)
+            .single();
+
+        if (error || !data) throw new NotFoundException('القالب غير موجود');
+        return data;
+    }
+
+    async updateTemplate(officeId: string, id: string, dto: any) {
+        const { data, error } = await this.supabase.getClient()
+            .from('contract_templates')
+            .update(dto)
+            .eq('id', id)
+            .eq('office_id', officeId)
+            .select()
+            .single();
+
+        if (error) throw new BadRequestException('فشل تحديث القالب: ' + error.message);
+        return data;
+    }
+
+    async deleteTemplate(officeId: string, id: string) {
+        const { error } = await this.supabase.getClient()
+            .from('contract_templates')
+            .delete()
+            .eq('id', id)
+            .eq('office_id', officeId);
+
+        if (error) throw new BadRequestException('فشل حذف القالب');
+        return { success: true };
+    }
+
+    async generateContentFromTemplate(templateId: string, contractData: any) {
+        // Fetch template (bypass office check for this internal method or pass officeId)
+        const { data: template } = await this.supabase.getClient()
+            .from('contract_templates')
+            .select('content')
+            .eq('id', templateId)
+            .single();
+
+        if (!template) throw new NotFoundException('Template not found');
+
+        let content = template.content;
+
+        // Recursive substitution
+        const replace = (obj: any, prefix = '') => {
+            for (const key in obj) {
+                if (typeof obj[key] === 'object' && obj[key] !== null) {
+                    replace(obj[key], `${prefix}${key}.`);
+                } else {
+                    const placeholder = `{{${prefix}${key}}}`;
+                    content = content.replace(new RegExp(placeholder, 'g'), String(obj[key] || ''));
+                }
+            }
+        };
+
+        replace(contractData);
+        return content;
+    }
+
+    // --- Private Helpers ---
+
     private async generateContractNumber(officeCode: string): Promise<string> {
         const year = new Date().getFullYear();
         const prefix = `CNT-${officeCode}-${year}-`;
@@ -104,3 +199,4 @@ export class ContractsService {
         return (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth());
     }
 }
+

@@ -20,6 +20,12 @@ async function bootstrap() {
     'http://127.0.0.1:3000',
   ]);
 
+  // Logger Middleware
+  app.use((req, res, next) => {
+    console.log(`📢 REQUEST: ${req.method} ${req.url}`);
+    next();
+  });
+
   // Security - Helmet
   app.use(
     helmet({
@@ -34,8 +40,8 @@ async function bootstrap() {
 
   // Global Validation Pipe
   app.useGlobalPipes(
-    new ValidationPipe({ 
-      whitelist: true, 
+    new ValidationPipe({
+      whitelist: true,
       transform: true,
       forbidNonWhitelisted: true,
     })
@@ -51,7 +57,7 @@ async function bootstrap() {
     origin: (origin, callback) => {
       // Allow requests with no origin (mobile apps, curl, etc.)
       if (!origin) return callback(null, true);
-      
+
       if (allowedOrigins.indexOf(origin) !== -1 || nodeEnv === 'development') {
         callback(null, true);
       } else {
@@ -87,7 +93,7 @@ async function bootstrap() {
         'JWT-auth',
       )
       .build();
-    
+
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api/docs', app, document, {
       swaggerOptions: {
@@ -110,7 +116,8 @@ async function bootstrap() {
   await app.listen(port, '0.0.0.0');
 
   console.log('═══════════════════════════════════════════════════');
-  console.log('🚀 Backend is running!');
+  console.log('🚀 Backend is running! VERSION 999 - SNAKE CASE ENABLED');
+  console.log('🚀 VERIFYING: If you do not see this, you are running old code.');
   console.log(`📍 Local URL:    http://localhost:${port}`);
   console.log(`📚 Environment:  ${nodeEnv}`);
   console.log(`🔒 CORS Origins: ${allowedOrigins.join(', ')}`);

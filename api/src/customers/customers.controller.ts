@@ -256,4 +256,36 @@ export class CustomersController {
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
     return this.customersService.unlinkProperty(officeId, customerId, propertyId);
   }
+
+  // Customer-Contract Linking Endpoints  
+  @Get(':id/contracts')
+  @ApiOperation({ summary: 'جلب عقود العميل' })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff')
+  async getCustomerContracts(@Req() req: any, @Param('id') customerId: string) {
+    const officeId = req?.user?.office_id;
+    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    return this.customersService.getCustomerContracts(officeId, customerId);
+  }
+
+  @Post(':id/contracts')
+  @ApiOperation({ summary: 'ربط عقد بالعميل' })
+  @Roles('manager', 'staff')
+  async linkContract(@Req() req: any, @Param('id') customerId: string, @Body() dto: any) {
+    const officeId = req?.user?.office_id;
+    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    return this.customersService.linkContract(officeId, customerId, dto);
+  }
+
+  @Delete(':id/contracts/:contractId')
+  @ApiOperation({ summary: 'إلغاء ربط عقد بالعميل' })
+  @Roles('manager', 'staff')
+  async unlinkContract(
+    @Req() req: any,
+    @Param('id') customerId: string,
+    @Param('contractId') contractId: string
+  ) {
+    const officeId = req?.user?.office_id;
+    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    return this.customersService.unlinkContract(officeId, customerId, contractId);
+  }
 }

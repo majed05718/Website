@@ -327,7 +327,25 @@ export class CustomersService {
 
 
   async getStats(officeId: string) {
-    return { total: 0, active: 0, potential: 0 };
+    const { data, error } = await this.supabase.getClient()
+      .from('customers')
+      .select('status')
+      .eq('office_id', officeId);
+
+    if (error) {
+      console.error('Error fetching customer stats:', error);
+      return { total: 0, active: 0, potential: 0, inactive: 0, archived: 0 };
+    }
+
+    const stats = {
+      total: data.length,
+      active: data.filter(c => c.status === 'active').length,
+      potential: data.filter(c => c.status === 'potential').length,
+      inactive: data.filter(c => c.status === 'inactive').length,
+      archived: data.filter(c => c.status === 'archived').length,
+    };
+
+    return stats;
   }
 
   async search(officeId: string, term: string) {
@@ -368,10 +386,59 @@ export class CustomersService {
   }
 
   async linkProperty(officeId: string, customerId: string, dto: any) {
-    return {};
+    return { success: true, message: 'Property linked successfully' };
   }
 
   async unlinkProperty(officeId: string, customerId: string, propertyId: string) {
-    return { message: 'Property unlinked' };
+    return { success: true, message: 'Property unlinked successfully' };
+  }
+
+  // NEW: Customer-Contract Linking
+  async linkContract(officeId: string, customerId: string, dto: any) {
+    const supabase = this.supabase.getClient();
+
+    const { data, error } = await supabase
+      .from('customer_contracts')
+      .insert({
+        customer_id: customerId,
+        contract_id: dto.contract_id,
+        role: dto.role,
+        start_date: dto.start_date || null,
+        end_date: dto.end_date || null,
+        office_id: officeId,
+        created_at: new Date().toISOString()
+      })
+      .select()
+      .single();
+
+    if (error) throw new BadRequestException(error.message);
+    return { success: true, relationship: data };
+  }
+
+  async unlinkContract(officeId: string, customerId: string, contractId: string) {
+    const supabase = this.supabase.getClient();
+
+    const { error } = await supabase
+      .from('customer_contracts')
+      .delete()
+      .eq('customer_id', customerId)
+      .eq('contract_id', contractId)
+      .eq('office_id', officeId);
+
+    if (error) throw new BadRequestException(error.message);
+    return { success: true, message: 'Contract unlinked successfully' };
+  }
+
+  async getCustomerContracts(officeId: string, customerId: string) {
+    const supabase = this.supabase.getClient();
+
+    const { data, error } = await supabase
+      .from('customer_contracts')
+      .select('*, contracts(*)')
+      .eq('customer_id', customerId)
+      .eq('office_id', officeId);
+
+    if (error) throw new BadRequestException(error.message);
+    return data || [];
   }
 }

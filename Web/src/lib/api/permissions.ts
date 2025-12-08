@@ -80,7 +80,7 @@ export interface AssignPropertiesInput {
 // API Client
 class PermissionsAPI {
     private getHeaders() {
-        const token = localStorage.getItem('access_token');
+        const token = localStorage.getItem('auth_token');
         return {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,

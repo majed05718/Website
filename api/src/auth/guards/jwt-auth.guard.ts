@@ -36,6 +36,8 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       context.getClass(),
     ]);
 
+    console.log(`🔒 DEBUG: JwtAuthGuard Checking ${context.getHandler().name} Public=${isPublic}`);
+
     if (isPublic) {
       return true; // Skip authentication for public routes
     }

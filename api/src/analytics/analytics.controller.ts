@@ -51,4 +51,17 @@ export class AnalyticsController {
     const officeId = req?.user?.office_id;
     return this.analytics.staffPerformance(officeId, staffPhone, reportPeriod);
   }
+
+  @Get('export')
+  @Roles('manager', 'accountant')
+  async export(@Req() req: any, @Query('report_period') reportPeriod?: string) {
+    const officeId = req?.user?.office_id;
+    const csv = await this.analytics.exportFinancials(officeId, reportPeriod);
+
+    // Return as downloadable file
+    // Note: In a real NestJS app, you'd use @Res() res: Response to set headers properly
+    // But since we return string, the frontend will handle the blob creation.
+    // Alternatively, we can return an object wrapping the CSV string.
+    return { csv };
+  }
 }

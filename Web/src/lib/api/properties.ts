@@ -60,6 +60,19 @@ export const propertiesApi = {
     return response.data.url;
   },
 
+  async downloadTemplate(): Promise<void> {
+    const response = await api.get('/properties/template');
+    const csvContent = response.data.csv;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'properties_template.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  },
+
   async getStats() {
     const response = await api.get('/properties/stats');
     return response.data;

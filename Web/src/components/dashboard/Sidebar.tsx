@@ -1,6 +1,6 @@
 'use client'
 
-import { Home, Building2, Users, Calendar, Star, BarChart3, Settings, X } from 'lucide-react'
+import { Home, Building2, Users, Calendar, DollarSign, FileText, BarChart3, Settings, X, type LucideIcon } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
@@ -10,12 +10,19 @@ interface SidebarProps {
   onClose: () => void
 }
 
-const menuItems = [
+type MenuItem = {
+  icon: LucideIcon
+  label: string
+  href: string
+}
+
+const menuItems: MenuItem[] = [
   { icon: Home, label: 'الرئيسية', href: '/dashboard' },
   { icon: Building2, label: 'العقارات', href: '/dashboard/properties' },
   { icon: Users, label: 'العملاء', href: '/dashboard/customers' },
   { icon: Calendar, label: 'المواعيد', href: '/dashboard/appointments' },
-  { icon: Star, label: 'المفضلة', href: '/dashboard/favorites' },
+  { icon: FileText, label: 'العقود', href: '/dashboard/contracts' },
+  { icon: DollarSign, label: 'الإدارة المالية', href: '/dashboard/financials' },
   { icon: BarChart3, label: 'التقارير', href: '/dashboard/reports' },
   { icon: Settings, label: 'الإعدادات', href: '/dashboard/settings' },
 ]
@@ -52,10 +59,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <nav className="mt-16 lg:mt-6 px-3 space-y-1">
           {menuItems.map((item) => {
             const Icon = item.icon
-            const isActive = 
-              pathname === item.href || 
+            const isActive =
+              pathname === item.href ||
               (item.href !== '/dashboard' && pathname.startsWith(item.href))
-            
+
             return (
               <Link
                 key={item.href}
