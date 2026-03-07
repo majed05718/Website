@@ -9,7 +9,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
  */
 export async function importProperties(properties: any[]) {
   try {
-    const response = await axios.post(`${API_URL}/api/properties/import/confirm`, {
+    const response = await axios.post(`${API_URL}/properties/import/confirm`, {
       properties
     })
     return response.data
@@ -23,11 +23,11 @@ export async function importProperties(properties: any[]) {
  */
 export async function exportProperties(filters?: any) {
   try {
-    const response = await axios.get(`${API_URL}/api/properties/export`, {
+    const response = await axios.get(`${API_URL}/properties/export`, {
       params: filters,
       responseType: 'blob'
     })
-    
+
     // Create download link
     const url = window.URL.createObjectURL(new Blob([response.data]))
     const link = document.createElement('a')
@@ -37,7 +37,7 @@ export async function exportProperties(filters?: any) {
     link.click()
     link.remove()
     window.URL.revokeObjectURL(url)
-    
+
     return true
   } catch (error: any) {
     throw new Error(error.response?.data?.message || 'فشل تصدير العقارات')
@@ -49,10 +49,10 @@ export async function exportProperties(filters?: any) {
  */
 export async function downloadTemplate() {
   try {
-    const response = await axios.get(`${API_URL}/api/properties/template`, {
+    const response = await axios.get(`${API_URL}/properties/template`, {
       responseType: 'blob'
     })
-    
+
     const url = window.URL.createObjectURL(new Blob([response.data]))
     const link = document.createElement('a')
     link.href = url
@@ -61,7 +61,7 @@ export async function downloadTemplate() {
     link.click()
     link.remove()
     window.URL.revokeObjectURL(url)
-    
+
     return true
   } catch (error: any) {
     throw new Error('فشل تنزيل القالب')

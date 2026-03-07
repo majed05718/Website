@@ -34,7 +34,7 @@ export function ColumnMapper({ columns, onMappingComplete }: ColumnMapperProps) 
   const updateMapping = (index: number, targetField: string) => {
     const updated = [...mappings]
     const field = AVAILABLE_FIELDS.find(f => f.value === targetField)
-    
+
     updated[index] = {
       ...updated[index],
       targetField,
@@ -49,7 +49,7 @@ export function ColumnMapper({ columns, onMappingComplete }: ColumnMapperProps) 
   }
 
   const requiredFields = AVAILABLE_FIELDS.filter(f => f.required)
-  const mappedRequiredFields = requiredFields.filter(f => 
+  const mappedRequiredFields = requiredFields.filter(f =>
     mappings.some(m => m.targetField === f.value)
   )
   const allRequiredMapped = mappedRequiredFields.length === requiredFields.length
@@ -106,7 +106,7 @@ export function ColumnMapper({ columns, onMappingComplete }: ColumnMapperProps) 
                     <SelectValue placeholder="اختر حقل..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">تجاهل هذا العمود</SelectItem>
+                    <SelectItem value="skip">تجاهل هذا العمود</SelectItem>
                     {AVAILABLE_FIELDS.map(field => (
                       <SelectItem key={field.value} value={field.value}>
                         <div className="flex items-center gap-2">

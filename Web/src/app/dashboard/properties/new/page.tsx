@@ -20,11 +20,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { 
-  ArrowRight, 
-  Save, 
-  Upload, 
-  X, 
+import {
+  ArrowRight,
+  Save,
+  Upload,
+  X,
   Loader2,
   Building2,
   ImagePlus
@@ -134,19 +134,29 @@ export default function NewPropertyPage() {
     setIsSubmitting(true);
 
     try {
-      // افترض أن المستخدم لديه office_id في localStorage أو من context
-      const officeId = localStorage.getItem('office_id') || '1';
 
-      const propertyData: CreatePropertyDto = {
-        ...data,
-        images: uploadedImages,
+      const propertyData: any = {
+        property_code: `PROP-${Date.now()}`, // Auto-generate code
+        property_type: data.type,
+        listing_type: 'sale', // Default to sale for now
+        title: data.title,
+        description: data.description,
+        price: data.price.toString(),
+        area_sqm: data.area.toString(),
+        location_city: data.city,
+        location_district: data.district,
+        location_street: data.address,
+        bedrooms: data.bedrooms,
+        bathrooms: data.bathrooms,
         features: features,
-        office_id: officeId,
+        images: uploadedImages,
+        status: data.status,
+        currency: 'SAR',
       };
 
       const newProperty = await propertiesApi.createProperty(propertyData);
       addProperty(newProperty);
-      
+
       toast.success('تم إضافة العقار بنجاح');
       router.push('/dashboard/properties');
     } catch (error: any) {

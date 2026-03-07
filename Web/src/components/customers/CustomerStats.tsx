@@ -24,7 +24,7 @@ export function CustomerStats({ stats }: CustomerStatsProps) {
       icon: UserCheck,
       color: 'text-green-600',
       bgColor: 'bg-green-100',
-      change: `${Math.round((stats.active / stats.total) * 100)}% من الإجمالي`,
+      change: stats.total > 0 ? `${Math.round((stats.active / stats.total) * 100)}% من الإجمالي` : '0%',
     },
     {
       title: 'عملاء محتملون',
@@ -45,7 +45,7 @@ export function CustomerStats({ stats }: CustomerStatsProps) {
     },
     {
       title: 'متوسط التقييم',
-      value: stats.averageRating.toFixed(1),
+      value: stats.averageRating ? stats.averageRating.toFixed(1) : '0.0',
       icon: Star,
       color: 'text-orange-600',
       bgColor: 'bg-orange-100',

@@ -12,6 +12,12 @@ export class GlobalExceptionFilter extends BaseExceptionFilter {
   }
 
   async catch(exception: unknown, host: ArgumentsHost) {
+    console.log('🚨 FILTER TRIGGERED', new Date().toISOString());
+    console.error('🚨 GLOBAL EXCEPTION CAUGHT:', exception);
+    if (exception instanceof Error) {
+      console.error('Stack:', exception.stack);
+    }
+
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<Request & { user?: any }>();
     const response = ctx.getResponse<Response>();

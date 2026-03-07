@@ -62,4 +62,9 @@ export class FilterCustomersDto {
   @IsOptional()
   @IsEnum(['asc', 'desc'])
   order?: string;
+
+  @ApiPropertyOptional({ description: 'الوسوم' })
+  @IsOptional()
+  @IsString()
+  tags?: string;
 }

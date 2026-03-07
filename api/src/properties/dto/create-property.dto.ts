@@ -49,8 +49,8 @@ export class CreatePropertyDto {
   bathrooms?: number;
 
   @IsOptional()
-  @IsObject()
-  features?: Record<string, any>;
+  @IsOptional()
+  features?: any;
 
   @IsString()
   @Length(2, 200)

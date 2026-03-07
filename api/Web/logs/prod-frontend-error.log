@@ -1,0 +1,126 @@
+2025-12-05 16:35:00 +00:00: [31m[Nest] 2797379  - [39m12/05/2025, 4:35:00 PM [31m  ERROR[39m [38;5;3m[NestApplication] [39m[31mError: listen EADDRINUSE: address already in use 0.0.0.0:3001[39m[38;5;3m +33ms[39m
+2025-12-05 16:35:00 +00:00: node:net:1908
+2025-12-05 16:35:00 +00:00:     const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+2025-12-05 16:35:00 +00:00:                ^
+2025-12-05 16:35:00 +00:00: 
+2025-12-05 16:35:00 +00:00: Error: listen EADDRINUSE: address already in use 0.0.0.0:3001
+2025-12-05 16:35:00 +00:00:     at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+2025-12-05 16:35:00 +00:00:     at listenInCluster (node:net:1965:12)
+2025-12-05 16:35:00 +00:00:     at doListen (node:net:2139:7)
+2025-12-05 16:35:00 +00:00:     at process.processTicksAndRejections (node:internal/process/task_queues:83:21) {
+2025-12-05 16:35:00 +00:00:   code: 'EADDRINUSE',
+2025-12-05 16:35:00 +00:00:   errno: -98,
+2025-12-05 16:35:00 +00:00:   syscall: 'listen',
+2025-12-05 16:35:00 +00:00:   address: '0.0.0.0',
+2025-12-05 16:35:00 +00:00:   port: 3001
+2025-12-05 16:35:00 +00:00: }
+2025-12-05 16:35:00 +00:00: 
+2025-12-05 16:35:00 +00:00: Node.js v20.19.5
+2025-12-05 16:35:20 +00:00: [31m[Nest] 2797573  - [39m12/05/2025, 4:35:20 PM [31m  ERROR[39m [38;5;3m[NestApplication] [39m[31mError: listen EADDRINUSE: address already in use 0.0.0.0:3001[39m[38;5;3m +14ms[39m
+2025-12-05 16:35:20 +00:00: node:net:1908
+2025-12-05 16:35:20 +00:00:     const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+2025-12-05 16:35:20 +00:00:                ^
+2025-12-05 16:35:20 +00:00: 
+2025-12-05 16:35:20 +00:00: Error: listen EADDRINUSE: address already in use 0.0.0.0:3001
+2025-12-05 16:35:20 +00:00:     at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+2025-12-05 16:35:20 +00:00:     at listenInCluster (node:net:1965:12)
+2025-12-05 16:35:20 +00:00:     at doListen (node:net:2139:7)
+2025-12-05 16:35:20 +00:00:     at process.processTicksAndRejections (node:internal/process/task_queues:83:21) {
+2025-12-05 16:35:20 +00:00:   code: 'EADDRINUSE',
+2025-12-05 16:35:20 +00:00:   errno: -98,
+2025-12-05 16:35:20 +00:00:   syscall: 'listen',
+2025-12-05 16:35:20 +00:00:   address: '0.0.0.0',
+2025-12-05 16:35:20 +00:00:   port: 3001
+2025-12-05 16:35:20 +00:00: }
+2025-12-05 16:35:20 +00:00: 
+2025-12-05 16:35:20 +00:00: Node.js v20.19.5
+2025-12-05 16:35:38 +00:00: [31m[Nest] 2797763  - [39m12/05/2025, 4:35:38 PM [31m  ERROR[39m [38;5;3m[NestApplication] [39m[31mError: listen EADDRINUSE: address already in use 0.0.0.0:3001[39m[38;5;3m +10ms[39m
+2025-12-05 16:35:38 +00:00: node:net:1908
+2025-12-05 16:35:38 +00:00:     const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+2025-12-05 16:35:38 +00:00:                ^
+2025-12-05 16:35:38 +00:00: 
+2025-12-05 16:35:38 +00:00: Error: listen EADDRINUSE: address already in use 0.0.0.0:3001
+2025-12-05 16:35:38 +00:00:     at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+2025-12-05 16:35:38 +00:00:     at listenInCluster (node:net:1965:12)
+2025-12-05 16:35:38 +00:00:     at doListen (node:net:2139:7)
+2025-12-05 16:35:38 +00:00:     at process.processTicksAndRejections (node:internal/process/task_queues:83:21) {
+2025-12-05 16:35:38 +00:00:   code: 'EADDRINUSE',
+2025-12-05 16:35:38 +00:00:   errno: -98,
+2025-12-05 16:35:38 +00:00:   syscall: 'listen',
+2025-12-05 16:35:38 +00:00:   address: '0.0.0.0',
+2025-12-05 16:35:38 +00:00:   port: 3001
+2025-12-05 16:35:38 +00:00: }
+2025-12-05 16:35:38 +00:00: 
+2025-12-05 16:35:38 +00:00: Node.js v20.19.5
+2025-12-05 16:35:57 +00:00: [31m[Nest] 2797946  - [39m12/05/2025, 4:35:57 PM [31m  ERROR[39m [38;5;3m[NestApplication] [39m[31mError: listen EADDRINUSE: address already in use 0.0.0.0:3001[39m[38;5;3m +7ms[39m
+2025-12-05 16:35:57 +00:00: node:net:1908
+2025-12-05 16:35:57 +00:00:     const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+2025-12-05 16:35:57 +00:00:                ^
+2025-12-05 16:35:57 +00:00: 
+2025-12-05 16:35:57 +00:00: Error: listen EADDRINUSE: address already in use 0.0.0.0:3001
+2025-12-05 16:35:57 +00:00:     at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+2025-12-05 16:35:57 +00:00:     at listenInCluster (node:net:1965:12)
+2025-12-05 16:35:57 +00:00:     at doListen (node:net:2139:7)
+2025-12-05 16:35:57 +00:00:     at process.processTicksAndRejections (node:internal/process/task_queues:83:21) {
+2025-12-05 16:35:57 +00:00:   code: 'EADDRINUSE',
+2025-12-05 16:35:57 +00:00:   errno: -98,
+2025-12-05 16:35:57 +00:00:   syscall: 'listen',
+2025-12-05 16:35:57 +00:00:   address: '0.0.0.0',
+2025-12-05 16:35:57 +00:00:   port: 3001
+2025-12-05 16:35:57 +00:00: }
+2025-12-05 16:35:57 +00:00: 
+2025-12-05 16:35:57 +00:00: Node.js v20.19.5
+2025-12-05 16:36:14 +00:00: [31m[Nest] 2798131  - [39m12/05/2025, 4:36:14 PM [31m  ERROR[39m [38;5;3m[NestApplication] [39m[31mError: listen EADDRINUSE: address already in use 0.0.0.0:3001[39m[38;5;3m +6ms[39m
+2025-12-05 16:36:14 +00:00: node:net:1908
+2025-12-05 16:36:14 +00:00:     const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+2025-12-05 16:36:14 +00:00:                ^
+2025-12-05 16:36:14 +00:00: 
+2025-12-05 16:36:14 +00:00: Error: listen EADDRINUSE: address already in use 0.0.0.0:3001
+2025-12-05 16:36:14 +00:00:     at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+2025-12-05 16:36:14 +00:00:     at listenInCluster (node:net:1965:12)
+2025-12-05 16:36:14 +00:00:     at doListen (node:net:2139:7)
+2025-12-05 16:36:14 +00:00:     at process.processTicksAndRejections (node:internal/process/task_queues:83:21) {
+2025-12-05 16:36:14 +00:00:   code: 'EADDRINUSE',
+2025-12-05 16:36:14 +00:00:   errno: -98,
+2025-12-05 16:36:14 +00:00:   syscall: 'listen',
+2025-12-05 16:36:14 +00:00:   address: '0.0.0.0',
+2025-12-05 16:36:14 +00:00:   port: 3001
+2025-12-05 16:36:14 +00:00: }
+2025-12-05 16:36:14 +00:00: 
+2025-12-05 16:36:14 +00:00: Node.js v20.19.5
+2025-12-05 16:36:30 +00:00: [31m[Nest] 2798286  - [39m12/05/2025, 4:36:30 PM [31m  ERROR[39m [38;5;3m[NestApplication] [39m[31mError: listen EADDRINUSE: address already in use 0.0.0.0:3001[39m[38;5;3m +5ms[39m
+2025-12-05 16:36:30 +00:00: node:net:1908
+2025-12-05 16:36:30 +00:00:     const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+2025-12-05 16:36:30 +00:00:                ^
+2025-12-05 16:36:30 +00:00: 
+2025-12-05 16:36:30 +00:00: Error: listen EADDRINUSE: address already in use 0.0.0.0:3001
+2025-12-05 16:36:30 +00:00:     at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+2025-12-05 16:36:30 +00:00:     at listenInCluster (node:net:1965:12)
+2025-12-05 16:36:30 +00:00:     at doListen (node:net:2139:7)
+2025-12-05 16:36:30 +00:00:     at process.processTicksAndRejections (node:internal/process/task_queues:83:21) {
+2025-12-05 16:36:30 +00:00:   code: 'EADDRINUSE',
+2025-12-05 16:36:30 +00:00:   errno: -98,
+2025-12-05 16:36:30 +00:00:   syscall: 'listen',
+2025-12-05 16:36:30 +00:00:   address: '0.0.0.0',
+2025-12-05 16:36:30 +00:00:   port: 3001
+2025-12-05 16:36:30 +00:00: }
+2025-12-05 16:36:30 +00:00: 
+2025-12-05 16:36:30 +00:00: Node.js v20.19.5
+2025-12-05 16:36:45 +00:00: [31m[Nest] 2798435  - [39m12/05/2025, 4:36:45 PM [31m  ERROR[39m [38;5;3m[NestApplication] [39m[31mError: listen EADDRINUSE: address already in use 0.0.0.0:3001[39m[38;5;3m +6ms[39m
+2025-12-05 16:36:45 +00:00: node:net:1908
+2025-12-05 16:36:45 +00:00:     const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+2025-12-05 16:36:45 +00:00:                ^
+2025-12-05 16:36:45 +00:00: 
+2025-12-05 16:36:45 +00:00: Error: listen EADDRINUSE: address already in use 0.0.0.0:3001
+2025-12-05 16:36:45 +00:00:     at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+2025-12-05 16:36:45 +00:00:     at listenInCluster (node:net:1965:12)
+2025-12-05 16:36:45 +00:00:     at doListen (node:net:2139:7)
+2025-12-05 16:36:45 +00:00:     at process.processTicksAndRejections (node:internal/process/task_queues:83:21) {
+2025-12-05 16:36:45 +00:00:   code: 'EADDRINUSE',
+2025-12-05 16:36:45 +00:00:   errno: -98,
+2025-12-05 16:36:45 +00:00:   syscall: 'listen',
+2025-12-05 16:36:45 +00:00:   address: '0.0.0.0',
+2025-12-05 16:36:45 +00:00:   port: 3001
+2025-12-05 16:36:45 +00:00: }
+2025-12-05 16:36:45 +00:00: 
+2025-12-05 16:36:45 +00:00: Node.js v20.19.5

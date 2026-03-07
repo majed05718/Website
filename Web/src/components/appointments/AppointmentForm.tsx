@@ -81,14 +81,23 @@ export function AppointmentForm({ appointment, initialDate }: AppointmentFormPro
   const onSubmit = async (data: AppointmentFormData) => {
     setIsSubmitting(true);
     try {
-      const payload = {
-        ...data,
-        type: data.type as AppointmentType, 
-        description: data.description || undefined,
-        location: data.location || undefined,
-        meetingLink: data.meetingLink || undefined,
-        notes: data.notes || undefined,
+      const payload: any = {
+        title: data.title,
+        type: data.type as AppointmentType,
+        date: data.date,
+        startTime: data.startTime,
+        endTime: data.endTime,
       };
+
+      // Only include optional string fields if they have values
+      if (data.description && data.description.trim()) payload.description = data.description;
+      if (data.location && data.location.trim()) payload.location = data.location;
+      if (data.meetingLink && data.meetingLink.trim()) payload.meetingLink = data.meetingLink;
+      if (data.notes && data.notes.trim()) payload.notes = data.notes;
+
+      // Don't send empty UUID fields at all
+      // These are handled separately in a more advanced form with selectors
+      // For now, we just create basic appointments
 
       if (isEditing && appointment) {
         await updateAppointment(appointment.id, payload);

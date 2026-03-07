@@ -9,12 +9,19 @@ import { AnalyticsService } from './analytics.service';
 @Controller('analytics')
 @UseGuards(RolesGuard)
 export class AnalyticsController {
-  constructor(private readonly analytics: AnalyticsService) {}
+  constructor(private readonly analytics: AnalyticsService) { }
 
   @Get('dashboard')
-  @Roles('manager', 'accountant')
+  @Roles('manager', 'accountant', 'system_admin')
   async dashboard(@Req() req: any) {
-    const officeId = req?.user?.office_id;
+    const officeId = req?.user?.officeId || req?.user?.office_id;
+    const userRole = req?.user?.role;
+
+    // system_admin sees aggregated data from ALL offices
+    if (userRole === 'system_admin') {
+      return this.analytics.dashboardAggregated();
+    }
+
     return this.analytics.dashboard(officeId);
   }
 
@@ -43,5 +50,18 @@ export class AnalyticsController {
   async staffPerf(@Req() req: any, @Query('staff_phone') staffPhone?: string, @Query('report_period') reportPeriod?: string) {
     const officeId = req?.user?.office_id;
     return this.analytics.staffPerformance(officeId, staffPhone, reportPeriod);
+  }
+
+  @Get('export')
+  @Roles('manager', 'accountant')
+  async export(@Req() req: any, @Query('report_period') reportPeriod?: string) {
+    const officeId = req?.user?.office_id;
+    const csv = await this.analytics.exportFinancials(officeId, reportPeriod);
+
+    // Return as downloadable file
+    // Note: In a real NestJS app, you'd use @Res() res: Response to set headers properly
+    // But since we return string, the frontend will handle the blob creation.
+    // Alternatively, we can return an object wrapping the CSV string.
+    return { csv };
   }
 }

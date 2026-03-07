@@ -13,7 +13,7 @@ import { Response } from 'express';
 @Controller()
 @UseGuards(RolesGuard)
 export class ExcelController {
-  constructor(private readonly propertiesService: PropertiesService) {}
+  constructor(private readonly propertiesService: PropertiesService) { }
 
   @Post('properties/import')
   @Roles('manager', 'staff')
@@ -69,7 +69,7 @@ export class ExcelController {
   }
 
   @Get('properties/export')
-  @Roles('manager', 'staff')
+  @Roles('system_admin', 'office_admin', 'manager', 'staff')
   async exportExcel(@Req() req: any, @Query() filters: FilterPropertiesDto, @Res({ passthrough: true }) res: Response) {
     const officeId = req?.user?.office_id;
     const result = await this.propertiesService.findAll(officeId, filters);

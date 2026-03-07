@@ -1,20 +1,30 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
 import * as compression from 'compression';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import * as cookieParser from 'cookie-parser'; // <-- استيراد جديد
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Environment variables
-  const port = parseInt(process.env.PORT || '3001', 10);
-  const nodeEnv = process.env.NODE_ENV || 'development';
-  const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',').map(origin => origin.trim()) || [
+  // Get ConfigService to access typed configuration
+  const configService = app.get(ConfigService);
+  const port = configService.get<number>('app.port', 3001);
+  const nodeEnv = configService.get<string>('app.nodeEnv', 'development');
+  const allowedOrigins = configService.get<string[]>('app.allowedOrigins', [
     'http://localhost:3000',
     'http://127.0.0.1:3000',
-  ];
+  ]);
+
+  // Logger Middleware
+  app.use((req, res, next) => {
+    console.log(`📢 REQUEST: ${req.method} ${req.url}`);
+    next();
+  });
 
   // Security - Helmet
   app.use(
@@ -30,19 +40,24 @@ async function bootstrap() {
 
   // Global Validation Pipe
   app.useGlobalPipes(
-    new ValidationPipe({ 
-      whitelist: true, 
+    new ValidationPipe({
+      whitelist: true,
       transform: true,
       forbidNonWhitelisted: true,
     })
   );
+
+  // Global Authentication Guard - Apply JWT Auth to ALL routes by default
+  // Routes marked with @Public() decorator are exempt
+  const reflector = app.get(Reflector);
+  app.useGlobalGuards(new JwtAuthGuard(reflector));
 
   // CORS Configuration
   app.enableCors({
     origin: (origin, callback) => {
       // Allow requests with no origin (mobile apps, curl, etc.)
       if (!origin) return callback(null, true);
-      
+
       if (allowedOrigins.indexOf(origin) !== -1 || nodeEnv === 'development') {
         callback(null, true);
       } else {
@@ -55,6 +70,7 @@ async function bootstrap() {
     exposedHeaders: ['Content-Range', 'X-Content-Range'],
     maxAge: 86400, // 24 hours
   });
+  app.use(cookieParser());
 
   // Global API prefix
   app.setGlobalPrefix('api');
@@ -77,7 +93,7 @@ async function bootstrap() {
         'JWT-auth',
       )
       .build();
-    
+
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api/docs', app, document, {
       swaggerOptions: {
@@ -100,7 +116,8 @@ async function bootstrap() {
   await app.listen(port, '0.0.0.0');
 
   console.log('═══════════════════════════════════════════════════');
-  console.log('🚀 Backend is running!');
+  console.log('🚀 Backend is running! VERSION 999 - SNAKE CASE ENABLED');
+  console.log('🚀 VERIFYING: If you do not see this, you are running old code.');
   console.log(`📍 Local URL:    http://localhost:${port}`);
   console.log(`📚 Environment:  ${nodeEnv}`);
   console.log(`🔒 CORS Origins: ${allowedOrigins.join(', ')}`);

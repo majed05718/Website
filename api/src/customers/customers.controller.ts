@@ -18,20 +18,29 @@ import { RolesGuard } from '../auth/roles.guard';
 @Controller('customers')
 @UseGuards(RolesGuard)
 export class CustomersController {
-  constructor(private readonly customersService: CustomersService) {}
+  constructor(private readonly customersService: CustomersService) { }
 
   @Get()
   @ApiOperation({ summary: 'قائمة العملاء مع filters' })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async findAll(@Req() req: any, @Query() filters: FilterCustomersDto) {
-    const officeId = req?.user?.office_id;
+    const officeId = req?.user?.office_id || req?.user?.officeId;
+    const userRole = req?.user?.role;
+
+    // system_admin can see all customers (no office filter)
+    if (userRole === 'system_admin') {
+      return this.customersService.findAll(null, filters);
+    }
+
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
     return this.customersService.findAll(officeId, filters);
   }
 
   @Get('stats')
   @ApiOperation({ summary: 'إحصائيات العملاء' })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async getStats(@Req() req: any) {
-    const officeId = req?.user?.office_id;
+    const officeId = req?.user?.office_id || req?.user?.officeId;
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
     return this.customersService.getStats(officeId);
   }
@@ -39,21 +48,23 @@ export class CustomersController {
   @Get('search')
   @ApiOperation({ summary: 'البحث السريع عن عملاء' })
   @ApiQuery({ name: 'q', required: true, description: 'كلمة البحث' })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff', 'accountant')
   async search(@Req() req: any, @Query('q') searchTerm: string) {
-    const officeId = req?.user?.office_id;
+    const officeId = req?.user?.office_id || req?.user?.officeId;
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
     return this.customersService.search(officeId, searchTerm);
   }
 
   @Get('export')
   @ApiOperation({ summary: 'تصدير العملاء إلى Excel' })
-  @Roles('manager', 'staff')
+  @Roles('system_admin', 'office_admin', 'manager', 'staff')
+  @ApiBearerAuth()
   async exportExcel(@Req() req: any, @Res({ passthrough: true }) res: Response) {
-    const officeId = req?.user?.office_id;
+    const officeId = req?.user?.office_id || req?.user?.officeId;
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
 
     const data = await this.customersService.exportExcel(officeId);
-    
+
     const exportData = data.map(c => ({
       id: c.id,
       name: c.name,
@@ -92,12 +103,12 @@ export class CustomersController {
 
   @Post()
   @ApiOperation({ summary: 'إضافة عميل جديد' })
-  @Roles('manager', 'staff')
+  @Roles('system_admin', 'office_admin', 'manager', 'staff')
   async create(@Req() req: any, @Body() dto: CreateCustomerDto) {
     const officeId = req?.user?.office_id;
     const userId = req?.user?.user_id;
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
-    const customer = await this.customersService.create(officeId, userId, dto);
+    const customer = await this.customersService.create(officeId, userId, dto, req);
     return { success: true, customer };
   }
 
@@ -112,13 +123,47 @@ export class CustomersController {
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'حذف عميل' })
+  @ApiOperation({ summary: 'حذف عميل (Soft Delete)' })
   @Roles('manager')
   async remove(@Req() req: any, @Param('id') id: string) {
     const officeId = req?.user?.office_id;
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
     return this.customersService.remove(officeId, id);
   }
+
+  // ============================================
+  // PDPL COMPLIANCE ENDPOINTS (FIX-006)
+  // ============================================
+
+  @Get(':id/export-data')
+  @ApiOperation({
+    summary: 'تصدير جميع بيانات العميل (PDPL Right to Access - Article 7)',
+    description: 'يصدر جميع البيانات الشخصية للعميل بما في ذلك الملاحظات والتفاعلات والعقود والمدفوعات'
+  })
+  @Roles('office_admin', 'manager')
+  async exportCustomerData(@Req() req: any, @Param('id') id: string) {
+    const officeId = req?.user?.office_id || req?.user?.officeId;
+    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    return this.customersService.exportAllCustomerData(officeId, id);
+  }
+
+  @Delete(':id/permanent')
+  @ApiOperation({
+    summary: 'حذف نهائي للعميل (PDPL Right to Erasure - Article 10)',
+    description: 'حذف دائم لجميع بيانات العميل من قاعدة البيانات مع تسجيل في سجل التدقيق'
+  })
+  @Roles('office_admin')
+  async permanentDelete(@Req() req: any, @Param('id') id: string) {
+    const officeId = req?.user?.office_id || req?.user?.officeId;
+    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    const userId = req?.user?.id;
+    return this.customersService.permanentDelete(officeId, id, userId);
+  }
+
+  // ============================================
+  // NOTES ENDPOINTS
+  // ============================================
+
 
   // Customer Notes
   @Get(':id/notes')
@@ -210,5 +255,37 @@ export class CustomersController {
     const officeId = req?.user?.office_id;
     if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
     return this.customersService.unlinkProperty(officeId, customerId, propertyId);
+  }
+
+  // Customer-Contract Linking Endpoints  
+  @Get(':id/contracts')
+  @ApiOperation({ summary: 'جلب عقود العميل' })
+  @Roles('system_admin', 'office_admin', 'manager', 'staff')
+  async getCustomerContracts(@Req() req: any, @Param('id') customerId: string) {
+    const officeId = req?.user?.office_id;
+    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    return this.customersService.getCustomerContracts(officeId, customerId);
+  }
+
+  @Post(':id/contracts')
+  @ApiOperation({ summary: 'ربط عقد بالعميل' })
+  @Roles('manager', 'staff')
+  async linkContract(@Req() req: any, @Param('id') customerId: string, @Body() dto: any) {
+    const officeId = req?.user?.office_id;
+    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    return this.customersService.linkContract(officeId, customerId, dto);
+  }
+
+  @Delete(':id/contracts/:contractId')
+  @ApiOperation({ summary: 'إلغاء ربط عقد بالعميل' })
+  @Roles('manager', 'staff')
+  async unlinkContract(
+    @Req() req: any,
+    @Param('id') customerId: string,
+    @Param('contractId') contractId: string
+  ) {
+    const officeId = req?.user?.office_id;
+    if (!officeId) throw new UnauthorizedException('يجب تسجيل الدخول');
+    return this.customersService.unlinkContract(officeId, customerId, contractId);
   }
 }
